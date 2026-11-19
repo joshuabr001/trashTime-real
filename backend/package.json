@@ -6,7 +6,11 @@
   "scripts": {
     "dev": "tsx watch --env-file .env ./src/server.ts",
     "build": "tsc",
-    "start": "node ./build/server.js"
+    "start": "node ./build/server.js",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "admin:create": "tsx --env-file .env ./src/scripts/create-admin.ts"
   },
   "keywords": [],
   "author": "Josué Filho",

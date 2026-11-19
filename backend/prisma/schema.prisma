@@ -1,0 +1,180 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  citizen
+  driver
+  admin
+
+  @@map("user_role")
+}
+
+enum ReportType {
+  missed_collection
+  overflowing_bin
+  illegal_dumping
+  other
+
+  @@map("report_type")
+}
+
+enum ReportStatus {
+  open
+  in_progress
+  resolved
+
+  @@map("report_status")
+}
+
+model User {
+  id                String             @id @default(uuid()) @db.Uuid
+  name              String
+  email             String             @unique
+  password          String             @map("password_hash")
+  role              UserRole           @default(citizen)
+  assignedTruck     Truck?             @relation("AssignedDriver")
+  trackingSessions  TrackingSession[]
+  address           ResidentAddress?
+  reports           Report[]
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model ResidentAddress {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @unique @map("user_id") @db.Uuid
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  postalCode   String   @map("postal_code") @db.VarChar(8)
+  street       String
+  number       String
+  complement   String?
+  neighborhood String
+  city         String
+  state        String   @db.VarChar(2)
+  latitude     Float?
+  longitude    Float?
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("resident_addresses")
+}
+
+model Report {
+  id          String       @id @default(uuid()) @db.Uuid
+  protocol    String       @unique @default(cuid())
+  requestId   String       @unique @map("request_id") @db.Uuid
+  citizenId   String       @map("citizen_id") @db.Uuid
+  citizen     User         @relation(fields: [citizenId], references: [id], onDelete: Restrict)
+  type        ReportType
+  status      ReportStatus @default(open)
+  region      String
+  location    String
+  description String
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  @@index([citizenId, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+  @@map("reports")
+}
+
+model Truck {
+  id                String             @id @default(uuid()) @db.Uuid
+  code              String             @unique
+  name              String
+  licensePlate      String?            @unique @map("license_plate")
+  active            Boolean            @default(true)
+  assignedDriverId  String?            @unique @map("assigned_driver_id") @db.Uuid
+  assignedDriver    User?              @relation("AssignedDriver", fields: [assignedDriverId], references: [id], onDelete: SetNull)
+  routes            CollectionRoute[]
+  trackingSessions  TrackingSession[]
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+
+  @@map("trucks")
+}
+
+model CollectionRoute {
+  id          String      @id @default(uuid()) @db.Uuid
+  name        String
+  region      String
+  description String?
+  active      Boolean     @default(true)
+  truckId     String?     @map("truck_id") @db.Uuid
+  truck       Truck?      @relation(fields: [truckId], references: [id], onDelete: SetNull)
+  stops       RouteStop[]
+  schedules   CollectionSchedule[]
+  sessions    TrackingSession[]
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+
+  @@index([region, active])
+  @@map("collection_routes")
+}
+
+model CollectionSchedule {
+  id        String          @id @default(uuid()) @db.Uuid
+  routeId   String          @map("route_id") @db.Uuid
+  route     CollectionRoute @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  weekday   Int
+  startTime String          @map("start_time") @db.VarChar(5)
+  endTime   String          @map("end_time") @db.VarChar(5)
+  active    Boolean         @default(true)
+
+  @@unique([routeId, weekday])
+  @@map("collection_schedules")
+}
+
+model RouteStop {
+  id        String          @id @default(uuid()) @db.Uuid
+  routeId   String          @map("route_id") @db.Uuid
+  route     CollectionRoute @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  order     Int
+  name      String
+  address   String
+  latitude  Float?
+  longitude Float?
+
+  @@unique([routeId, order])
+  @@map("route_stops")
+}
+
+model TrackingSession {
+  id        String        @id @default(uuid()) @db.Uuid
+  truckId   String        @map("truck_id") @db.Uuid
+  truck     Truck         @relation(fields: [truckId], references: [id], onDelete: Restrict)
+  driverId  String        @map("driver_id") @db.Uuid
+  driver    User          @relation(fields: [driverId], references: [id], onDelete: Restrict)
+  routeId   String?       @map("route_id") @db.Uuid
+  route     CollectionRoute? @relation(fields: [routeId], references: [id], onDelete: SetNull)
+  activeTruckId  String?  @unique @map("active_truck_id") @db.Uuid
+  activeDriverId String?  @unique @map("active_driver_id") @db.Uuid
+  startedAt DateTime      @default(now()) @map("started_at")
+  endedAt   DateTime?     @map("ended_at")
+  positions TruckPosition[]
+
+  @@index([truckId, endedAt])
+  @@index([driverId, endedAt])
+  @@map("tracking_sessions")
+}
+
+model TruckPosition {
+  id           String          @id @default(uuid()) @db.Uuid
+  sessionId    String          @map("session_id") @db.Uuid
+  session      TrackingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  latitude     Float
+  longitude    Float
+  accuracyM    Float?          @map("accuracy_m")
+  recordedAt   DateTime        @map("recorded_at")
+  receivedAt   DateTime        @default(now()) @map("received_at")
+
+  @@index([sessionId, recordedAt(sort: Desc)])
+  @@map("truck_positions")
+}

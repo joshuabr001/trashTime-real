@@ -13,13 +13,22 @@ function ensureAuthenticated(
   response: Response,
   next: NextFunction,
 ) {
-  const token = request.headers.authorization?.split(" ")[1]
+  const [scheme, token] = request.headers.authorization?.split(" ") ?? []
 
-  if (!token) {
+  if (scheme !== "Bearer" || !token) {
     throw new AppError("Token não informado", 401)
   }
 
-  const payload = jwt.verify(token, authConfig.jwt.secret) as TokenPayload
+  let payload: TokenPayload
+  try {
+    payload = jwt.verify(token, authConfig.jwt.secret) as TokenPayload
+  } catch {
+    throw new AppError("Token inválido ou expirado", 401)
+  }
+
+  if (typeof payload.sub !== "string" || typeof payload.role !== "string") {
+    throw new AppError("Token inválido", 401)
+  }
 
   const { role, sub: user_id } = payload
 
