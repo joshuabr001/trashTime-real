@@ -2,6 +2,15 @@ import { useEffect, useRef, useState } from "react"
 import L from "leaflet"
 import "leaflet/dist/leaflet.css"
 import type { Address, Tracking } from "../lib/api"
+import { iconSvg } from "./Icon"
+
+const truckIcon = L.divIcon({
+  className: "truck-marker",
+  html: iconSvg("truck", 18),
+  iconSize: [34, 34],
+  iconAnchor: [17, 17],
+  popupAnchor: [0, -16],
+})
 
 export function MapView({
   trucks,
@@ -88,13 +97,7 @@ export function MapView({
         document.createElement("br"),
         document.createTextNode(item.route?.name || "Coleta em andamento"),
       )
-      L.circleMarker(point, {
-        radius: 12,
-        color: "#ffffff",
-        weight: 3,
-        fillColor: "#f2ae4a",
-        fillOpacity: 1,
-      })
+      L.marker(point, { icon: truckIcon, title: item.truck.code })
         .bindPopup(popup)
         .addTo(markers.current!)
     })

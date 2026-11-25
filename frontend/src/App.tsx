@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react"
 import { MapView } from "./components/MapView"
 import { CitizenHome } from "./components/CitizenHome"
 import { CitizenCalendar } from "./components/CitizenCalendar"
+import { Icon } from "./components/Icon"
 import {
   API_URL,
   api,
@@ -102,7 +103,7 @@ function AuthDialog({
     >
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
         <button className="close" onClick={onClose} aria-label="Fechar">
-          ×
+          <Icon name="close" size={22} />
         </button>
         <div className="brand-mark small">TT</div>
         <span className="eyebrow">Sua cidade, mais conectada</span>
@@ -949,7 +950,8 @@ export function App() {
               className={page === "routes" ? "active" : ""}
               onClick={() => navigate("routes")}
             >
-              Rotas e horários
+              <span className="label-long">Rotas e horários</span>
+              <span className="label-short">Horários</span>
             </button>
             {(!session || session.user.role === "citizen") && (
               <>
@@ -957,7 +959,8 @@ export function App() {
                   className={page === "address" ? "active" : ""}
                   onClick={() => navigate("address")}
                 >
-                  Meu endereço
+                  <span className="label-long">Meu endereço</span>
+                  <span className="label-short">Endereço</span>
                 </button>
                 <button
                   className={page === "reports" ? "active" : ""}
@@ -1063,7 +1066,9 @@ export function App() {
                   <div className="truck-list">
                     {trucks.map((item) => (
                       <article className="truck-card" key={item.id}>
-                        <span className="truck-icon">●</span>
+                        <span className="truck-icon">
+                          <Icon name="truck" size={18} />
+                        </span>
                         <div>
                           <strong>
                             {item.truck.code} · {item.truck.name}
@@ -1132,7 +1137,9 @@ export function App() {
                 <article className="panel route-card" key={route.id}>
                   <div className="row-between">
                     <span className="eyebrow">{route.region}</span>
-                    <span className="route-icon">●</span>
+                    <span className="route-icon">
+                      <Icon name="route" size={20} />
+                    </span>
                   </div>
                   <h3>{route.name}</h3>
                   <p>{route.description || "Rota de coleta cadastrada para esta região."}</p>
@@ -1191,10 +1198,10 @@ export function App() {
         <nav className="bottom-tabs" aria-label="Navegação do aplicativo">
           {(
             [
-              { id: "map", icon: "⌖", label: "Mapa" },
-              { id: "routes", icon: "▦", label: "Calendário" },
-              { id: "reports", icon: "♧", label: "Relatos" },
-              { id: "address", icon: "⚙", label: "Configurações" },
+              { id: "map", icon: "map", label: "Mapa" },
+              { id: "routes", icon: "calendar", label: "Calendário" },
+              { id: "reports", icon: "report", label: "Relatos" },
+              { id: "address", icon: "settings", label: "Configurações" },
             ] as const
           ).map((tab) => (
             <button
@@ -1202,7 +1209,7 @@ export function App() {
               className={page === tab.id ? "active" : ""}
               onClick={() => setPage(tab.id)}
             >
-              <span aria-hidden="true">{tab.icon}</span>
+              <Icon name={tab.icon} size={24} />
               {tab.label}
             </button>
           ))}

@@ -1,3 +1,4 @@
+import { Icon } from "./Icon"
 import { useState } from "react"
 import type { Address, Route } from "../lib/api"
 
@@ -76,7 +77,7 @@ export function CitizenCalendar({
           </div>
           <div className="calendar-toolbar">
             <button aria-label="Mês anterior" onClick={() => changeMonth(-1)}>
-              ‹
+              <Icon name="chevronLeft" size={20} />
             </button>
             <div aria-live="polite">
               <h2>{month.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}</h2>
@@ -85,7 +86,7 @@ export function CitizenCalendar({
               </small>
             </div>
             <button aria-label="Próximo mês" onClick={() => changeMonth(1)}>
-              ›
+              <Icon name="chevronRight" size={20} />
             </button>
           </div>
           <div className="calendar-weekdays" aria-hidden="true">

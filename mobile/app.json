@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "isAndroidForegroundServiceEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ]
+    ],
+    "android": {
+      "package": "com.trashtime.motorista"
+    },
+    "name": "TrashTime Motorista",
+    "userInterfaceStyle": "dark",
+    "slug": "trashtime-motorista",
+    "scheme": "trashtime-motorista"
+  }
+}

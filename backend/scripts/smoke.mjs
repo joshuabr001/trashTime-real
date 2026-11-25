@@ -187,6 +187,11 @@ try {
   const driverToken = (
     await call("POST", "/sessions", { body: { email: driver.email, password } })
   ).token
+  await call("GET", "/tracking/trucks", { status: 401 })
+  await call("GET", "/tracking/trucks", { token: citizenToken, status: 403 })
+  const assignedTrucks = await call("GET", "/tracking/trucks", { token: driverToken })
+  assert.deepEqual(assignedTrucks.map((item) => item.id), [truck.id])
+  assert.deepEqual(Object.keys(assignedTrucks[0]).sort(), ["code", "id", "name"])
   const session = await call("POST", "/tracking/start", {
     token: driverToken,
     status: 201,

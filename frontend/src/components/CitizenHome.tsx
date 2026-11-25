@@ -1,4 +1,5 @@
 import { MapView } from "./MapView"
+import { Icon } from "./Icon"
 import type { Address, Route, Tracking } from "../lib/api"
 
 export function CitizenHome({
@@ -52,7 +53,9 @@ export function CitizenHome({
       </header>
       <div className="citizen-stats">
         <article>
-          <span className="stat-symbol">♧</span>
+          <span className="stat-symbol">
+            <Icon name="truck" size={20} />
+          </span>
           <div>
             <small>Caminhões em rota</small>
             <strong>{trucks.length}</strong>
@@ -60,7 +63,9 @@ export function CitizenHome({
           </div>
         </article>
         <article>
-          <span className="stat-symbol">▦</span>
+          <span className="stat-symbol">
+            <Icon name="calendar" size={20} />
+          </span>
           <div>
             <small>Próxima coleta</small>
             <strong>
@@ -79,8 +84,16 @@ export function CitizenHome({
       <div className="citizen-map map-frame">
         <MapView trucks={trucks} address={address} />
         <div className="map-key">
-          <span>🟠 Caminhão</span>
-          <span>🔵 Seu endereço</span>
+          <span>
+            <i className="key-truck">
+              <Icon name="truck" size={12} />
+            </i>
+            Caminhão
+          </span>
+          <span>
+            <i className="key-address" />
+            Seu endereço
+          </span>
         </div>
       </div>
       <div className="citizen-body">
@@ -100,7 +113,9 @@ export function CitizenHome({
           {trucks.length ? (
             trucks.map((truck) => (
               <article className="citizen-truck" key={truck.id}>
-                <span className="stat-symbol">♧</span>
+                <span className="stat-symbol">
+                  <Icon name="truck" size={20} />
+                </span>
                 <div>
                   <strong>
                     {truck.truck.name} · {truck.truck.code}

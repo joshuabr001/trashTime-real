@@ -804,7 +804,8 @@ footer small {
   border: 0;
   background: none;
   color: #658074;
-  font-size: 28px;
+  padding: 4px;
+  cursor: pointer;
 }
 @media (max-width: 1100px) {
   .topbar-inner {
@@ -1019,6 +1020,37 @@ footer small {
 .citizen-map .leaflet-tile-pane {
   filter: brightness(0.55) saturate(0.65);
 }
+.map-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.map-key i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid #fff;
+}
+.map-key .key-truck {
+  background: #f2ae4a;
+  color: #1b2b20;
+}
+.map-key .key-address {
+  width: 14px;
+  height: 14px;
+  background: #3699ff;
+}
+.truck-marker {
+  background: #f2ae4a;
+  color: #1b2b20;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 8px #0005;
+}
 .map-key {
   position: absolute;
   bottom: 28px;
@@ -1121,9 +1153,9 @@ footer small {
   font-size: 12px;
   padding: 4px;
 }
-.bottom-tabs button span {
-  font-size: 25px;
-  line-height: 1;
+.icon {
+  display: block;
+  flex-shrink: 0;
 }
 .bottom-tabs button.active {
   color: #45ee87;
@@ -1494,5 +1526,48 @@ footer small {
   }
   .citizen-app > .content.narrow {
     max-width: 900px;
+  }
+}
+
+/* Ajustes para celular: alvos de toque, zoom do iOS e menu superior. */
+.label-short {
+  display: none;
+}
+@media (max-width: 700px) {
+  /* Campos com fonte menor que 16px fazem o Safari do iPhone dar zoom ao focar. */
+  input,
+  select,
+  textarea,
+  .manage-item select {
+    font-size: 16px;
+  }
+  .nav {
+    justify-content: space-between;
+  }
+  .nav button {
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .text-button,
+  .citizen-app .text-button {
+    min-height: 40px;
+    padding-block: 8px;
+  }
+  .close {
+    width: 44px;
+    height: 44px;
+    right: 8px;
+    top: 8px;
+    display: grid;
+    place-items: center;
+  }
+}
+@media (max-width: 480px) {
+  .label-long {
+    display: none;
+  }
+  .label-short {
+    display: inline;
   }
 }

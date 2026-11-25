@@ -11,6 +11,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "admin:create": "tsx --env-file .env ./src/scripts/create-admin.ts",
+    "db:seed-demo": "tsx --env-file .env ./src/scripts/seed-demo-routes.ts",
     "smoke": "npm run build && node scripts/smoke.mjs"
   },
   "keywords": [],

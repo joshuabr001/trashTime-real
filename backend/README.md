@@ -52,6 +52,7 @@ do cadastro. A API não oferece uma rota pública para criar administradores.
 | `POST /tracking/:sessionId/positions` | motorista dono da sessão | Enviar latitude, longitude, precisão opcional e `recordedAt?`. |
 | `POST /tracking/:sessionId/stop` | motorista dono da sessão | Encerrar sessão. |
 | `GET /tracking/active` | público | Consultar caminhões em operação que enviaram GPS nos últimos cinco minutos. |
+| `GET /tracking/trucks` | motorista | Listar somente os caminhões ativos atribuídos ao motorista autenticado. |
 
 Após o login, envie `Authorization: Bearer <token>` nas rotas protegidas. A
 posição deve trazer latitude entre -90 e 90 e longitude entre -180 e 180.

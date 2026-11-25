@@ -26,6 +26,15 @@ async function findActiveTracking() {
 }
 
 class TrackingController {
+  async trucks(request: Request, response: Response) {
+    const trucks = await prisma.truck.findMany({
+      where: { assignedDriverId: request.user!.id, active: true },
+      select: { id: true, code: true, name: true },
+      orderBy: { code: "asc" },
+    })
+    return response.json(trucks)
+  }
+
   async start(request: Request, response: Response) {
     const bodySchema = z.object({
       truckId: z.uuid(),

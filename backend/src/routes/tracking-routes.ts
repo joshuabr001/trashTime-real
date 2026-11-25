@@ -9,6 +9,12 @@ const trackingController = new TrackingController()
 routes.get("/active", trackingController.active)
 routes.get("/stream", trackingController.stream)
 routes.get(
+  "/trucks",
+  ensureAuthenticated,
+  verifyUserAuthorization(["driver"]),
+  trackingController.trucks,
+)
+routes.get(
   "/mine",
   ensureAuthenticated,
   verifyUserAuthorization(["driver"]),
