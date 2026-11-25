@@ -1002,6 +1002,7 @@ export function App() {
           trucks={trucks}
           onCalendar={() => setPage("routes")}
           onAddress={() => setPage("address")}
+          userName={session?.user.name}
         />
       )}
       {page === "map" && session?.user.role !== "citizen" && (

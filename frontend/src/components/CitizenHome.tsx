@@ -8,13 +8,16 @@ export function CitizenHome({
   trucks,
   onCalendar,
   onAddress,
+  userName,
 }: {
   address: Address | null
   routes: Route[]
   trucks: Tracking[]
   onCalendar: () => void
   onAddress: () => void
+  userName?: string
 }) {
+  const firstName = userName?.trim().split(/\s+/)[0]
   const localRoutes = routes.filter(
     (route) =>
       route.region.localeCompare(address?.neighborhood || "", "pt-BR", { sensitivity: "base" }) ===
@@ -44,12 +47,14 @@ export function CitizenHome({
   return (
     <main className="citizen-home">
       <header className="citizen-page-heading">
-        <h1>Coleta de Lixo</h1>
-        <p>
+        {firstName && <span className="citizen-hello">Olá, {firstName}</span>}
+        <h1>Coleta de lixo</h1>
+        <button className="location-chip" onClick={onAddress}>
+          <Icon name="map" size={14} />
           {address
-            ? `${address.neighborhood} · CEP ${address.postalCode}`
-            : "Acompanhe a coleta em Belém"}
-        </p>
+            ? `${address.neighborhood} · CEP ${address.postalCode.replace(/^(\d{5})(\d{3})$/, "$1-$2")}`
+            : "Cadastre seu endereço"}
+        </button>
       </header>
       <div className="citizen-stats">
         <article>
@@ -59,7 +64,7 @@ export function CitizenHome({
           <div>
             <small>Caminhões em rota</small>
             <strong>{trucks.length}</strong>
-            <small>com localização recente</small>
+            <small>ao vivo agora</small>
           </div>
         </article>
         <article>
