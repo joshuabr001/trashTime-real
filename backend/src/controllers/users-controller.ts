@@ -2,8 +2,8 @@ import { hash } from "bcrypt"
 import { type Request, type Response } from "express"
 import { z } from "zod"
 import { prisma } from "../database/prisma.ts"
-import { serviceArea } from "../configs_and_utils/service-area.ts"
-import { AppError } from "../configs_and_utils/AppError.ts"
+import { serviceArea } from "../configs/service-area.ts"
+import { AppError } from "../configs/AppError.ts"
 
 class UsersController {
   async index(request: Request, response: Response) {

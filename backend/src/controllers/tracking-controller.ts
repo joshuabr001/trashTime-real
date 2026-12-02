@@ -1,7 +1,7 @@
 import { type Request, type Response } from "express"
 import { z } from "zod"
 import { prisma } from "../database/prisma.ts"
-import { AppError } from "../configs_and_utils/AppError.ts"
+import { AppError } from "../configs/AppError.ts"
 
 async function findActiveTracking() {
   const freshSince = new Date(Date.now() - 5 * 60 * 1000)
