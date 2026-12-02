@@ -2,9 +2,9 @@ import { compare } from "bcrypt"
 import { type Request, type Response } from "express"
 import jwt from "jsonwebtoken"
 import { z } from "zod"
-import { authConfig } from "../configs/auth.ts"
+import { authConfig } from "../configs_and_utils/auth.ts"
 import { prisma } from "../database/prisma.ts"
-import { AppError } from "../utils/AppError.ts"
+import { AppError } from "../configs_and_utils/AppError.ts"
 
 class SessionsController {
   async create(request: Request, response: Response) {

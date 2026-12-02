@@ -2,8 +2,8 @@ import { hash } from "bcrypt"
 import { type Request, type Response } from "express"
 import { z } from "zod"
 import { prisma } from "../database/prisma.ts"
-import { serviceArea } from "../configs/service-area.ts"
-import { AppError } from "../utils/AppError.ts"
+import { serviceArea } from "../configs_and_utils/service-area.ts"
+import { AppError } from "../configs_and_utils/AppError.ts"
 
 class UsersController {
   async index(request: Request, response: Response) {
@@ -69,19 +69,33 @@ class UsersController {
 
   async saveAddress(request: Request, response: Response) {
     const bodySchema = z.object({
-      postalCode: z.string().trim().regex(/^\d{5}-?\d{3}$/),
+      postalCode: z
+        .string()
+        .trim()
+        .regex(/^\d{5}-?\d{3}$/),
       street: z.string().trim().min(2).max(150),
       number: z.string().trim().min(1).max(20),
       complement: z.string().trim().max(100).nullable().optional(),
       neighborhood: z.string().trim().min(2).max(100),
-      city: z.string().trim().refine(
-        (city) => city.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase() === "belem",
-        "O endereço precisa ser do município de Belém",
-      ),
-      state: z.string().trim().toUpperCase().refine(
-        (state) => state === serviceArea.state,
-        "O endereço precisa ser do Pará (PA)",
-      ),
+      city: z
+        .string()
+        .trim()
+        .refine(
+          (city) =>
+            city
+              .normalize("NFD")
+              .replace(/\p{Diacritic}/gu, "")
+              .toLowerCase() === "belem",
+          "O endereço precisa ser do município de Belém",
+        ),
+      state: z
+        .string()
+        .trim()
+        .toUpperCase()
+        .refine(
+          (state) => state === serviceArea.state,
+          "O endereço precisa ser do Pará (PA)",
+        ),
       latitude: z.number().min(-90).max(90).nullable().optional(),
       longitude: z.number().min(-180).max(180).nullable().optional(),
     })
@@ -96,7 +110,9 @@ class UsersController {
         neighborhood: data.neighborhood,
         city: serviceArea.city,
         state: serviceArea.state,
-        ...(data.complement !== undefined ? { complement: data.complement } : {}),
+        ...(data.complement !== undefined
+          ? { complement: data.complement }
+          : {}),
         ...(data.latitude !== undefined ? { latitude: data.latitude } : {}),
         ...(data.longitude !== undefined ? { longitude: data.longitude } : {}),
       },
@@ -107,7 +123,9 @@ class UsersController {
         neighborhood: data.neighborhood,
         city: serviceArea.city,
         state: serviceArea.state,
-        ...(data.complement !== undefined ? { complement: data.complement } : {}),
+        ...(data.complement !== undefined
+          ? { complement: data.complement }
+          : {}),
         ...(data.latitude !== undefined ? { latitude: data.latitude } : {}),
         ...(data.longitude !== undefined ? { longitude: data.longitude } : {}),
       },

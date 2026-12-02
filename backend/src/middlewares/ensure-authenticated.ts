@@ -1,7 +1,7 @@
 import { type Request, type Response, type NextFunction } from "express"
-import { AppError } from "../utils/AppError.ts"
+import { AppError } from "../configs_and_utils/AppError.ts"
 import jwt from "jsonwebtoken"
-import { authConfig } from "../configs/auth.ts"
+import { authConfig } from "../configs_and_utils/auth.ts"
 
 interface TokenPayload {
   role: string

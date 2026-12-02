@@ -1,7 +1,7 @@
 import { type Request, type Response } from "express"
 import { z } from "zod"
 import { prisma } from "../database/prisma.ts"
-import { AppError } from "../utils/AppError.ts"
+import { AppError } from "../configs_and_utils/AppError.ts"
 
 async function findActiveTracking() {
   const freshSince = new Date(Date.now() - 5 * 60 * 1000)
@@ -17,7 +17,12 @@ async function findActiveTracking() {
       positions: {
         orderBy: { recordedAt: "desc" },
         take: 1,
-        select: { latitude: true, longitude: true, accuracyM: true, recordedAt: true },
+        select: {
+          latitude: true,
+          longitude: true,
+          accuracyM: true,
+          recordedAt: true,
+        },
       },
     },
     orderBy: { startedAt: "desc" },
@@ -178,7 +183,10 @@ class TrackingController {
 
     void sendUpdate()
     const updateTimer = setInterval(() => void sendUpdate(), 5000)
-    const heartbeatTimer = setInterval(() => response.write(": keep-alive\n\n"), 25000)
+    const heartbeatTimer = setInterval(
+      () => response.write(": keep-alive\n\n"),
+      25000,
+    )
     request.on("close", () => {
       closed = true
       clearInterval(updateTimer)

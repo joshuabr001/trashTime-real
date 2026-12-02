@@ -1,7 +1,7 @@
 import { type Request, type Response } from "express"
 import { z } from "zod"
 import { prisma } from "../database/prisma.ts"
-import { AppError } from "../utils/AppError.ts"
+import { AppError } from "../configs_and_utils/AppError.ts"
 
 class RoutesController {
   async index(request: Request, response: Response) {
@@ -31,7 +31,9 @@ class RoutesController {
       description: z.string().trim().max(500).optional(),
       truckId: z.uuid().nullable().optional(),
     })
-    const { name, region, description, truckId } = bodySchema.parse(request.body)
+    const { name, region, description, truckId } = bodySchema.parse(
+      request.body,
+    )
     const route = await prisma.collectionRoute.create({
       data: {
         name,
@@ -57,13 +59,18 @@ class RoutesController {
 
   async update(request: Request, response: Response) {
     const paramsSchema = z.object({ routeId: z.uuid() })
-    const bodySchema = z.object({
-      name: z.string().trim().min(2).max(100).optional(),
-      region: z.string().trim().min(2).max(100).optional(),
-      description: z.string().trim().max(500).nullable().optional(),
-      truckId: z.uuid().nullable().optional(),
-      active: z.boolean().optional(),
-    }).refine((data) => Object.keys(data).length > 0, "Informe ao menos um campo")
+    const bodySchema = z
+      .object({
+        name: z.string().trim().min(2).max(100).optional(),
+        region: z.string().trim().min(2).max(100).optional(),
+        description: z.string().trim().max(500).nullable().optional(),
+        truckId: z.uuid().nullable().optional(),
+        active: z.boolean().optional(),
+      })
+      .refine(
+        (data) => Object.keys(data).length > 0,
+        "Informe ao menos um campo",
+      )
     const { routeId } = paramsSchema.parse(request.params)
     const data = bodySchema.parse(request.body)
     const route = await prisma.collectionRoute.update({
@@ -71,7 +78,9 @@ class RoutesController {
       data: {
         ...(data.name !== undefined ? { name: data.name } : {}),
         ...(data.region !== undefined ? { region: data.region } : {}),
-        ...(data.description !== undefined ? { description: data.description } : {}),
+        ...(data.description !== undefined
+          ? { description: data.description }
+          : {}),
         ...(data.truckId !== undefined ? { truckId: data.truckId } : {}),
         ...(data.active !== undefined ? { active: data.active } : {}),
       },
@@ -93,7 +102,9 @@ class RoutesController {
       where: { id: routeId },
     })
     if (!route) throw new AppError("Rota não encontrada", 404)
-    const { order, name, address, latitude, longitude } = bodySchema.parse(request.body)
+    const { order, name, address, latitude, longitude } = bodySchema.parse(
+      request.body,
+    )
     const stop = await prisma.routeStop.create({
       data: {
         routeId,
@@ -109,15 +120,22 @@ class RoutesController {
 
   async updateStop(request: Request, response: Response) {
     const paramsSchema = z.object({ routeId: z.uuid(), stopId: z.uuid() })
-    const bodySchema = z.object({
-      order: z.number().int().positive().optional(),
-      name: z.string().trim().min(1).max(100).optional(),
-      address: z.string().trim().min(3).max(250).optional(),
-      latitude: z.number().min(-90).max(90).nullable().optional(),
-      longitude: z.number().min(-180).max(180).nullable().optional(),
-    }).refine((data) => Object.keys(data).length > 0, "Informe ao menos um campo")
+    const bodySchema = z
+      .object({
+        order: z.number().int().positive().optional(),
+        name: z.string().trim().min(1).max(100).optional(),
+        address: z.string().trim().min(3).max(250).optional(),
+        latitude: z.number().min(-90).max(90).nullable().optional(),
+        longitude: z.number().min(-180).max(180).nullable().optional(),
+      })
+      .refine(
+        (data) => Object.keys(data).length > 0,
+        "Informe ao menos um campo",
+      )
     const { routeId, stopId } = paramsSchema.parse(request.params)
-    const stop = await prisma.routeStop.findFirst({ where: { id: stopId, routeId } })
+    const stop = await prisma.routeStop.findFirst({
+      where: { id: stopId, routeId },
+    })
     if (!stop) throw new AppError("Parada não encontrada nesta rota", 404)
     const data = bodySchema.parse(request.body)
     const updatedStop = await prisma.routeStop.update({
@@ -136,7 +154,9 @@ class RoutesController {
   async removeStop(request: Request, response: Response) {
     const paramsSchema = z.object({ routeId: z.uuid(), stopId: z.uuid() })
     const { routeId, stopId } = paramsSchema.parse(request.params)
-    const stop = await prisma.routeStop.findFirst({ where: { id: stopId, routeId } })
+    const stop = await prisma.routeStop.findFirst({
+      where: { id: stopId, routeId },
+    })
     if (!stop) throw new AppError("Parada não encontrada nesta rota", 404)
     await prisma.routeStop.delete({ where: { id: stopId } })
     return response.status(204).send()
@@ -144,16 +164,25 @@ class RoutesController {
 
   async createSchedule(request: Request, response: Response) {
     const paramsSchema = z.object({ routeId: z.uuid() })
-    const bodySchema = z.object({
-      weekday: z.number().int().min(1).max(7),
-      startTime: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/),
-      endTime: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/),
-      active: z.boolean().optional(),
-    }).refine((data) => data.endTime > data.startTime, "O horário final deve ser depois do inicial")
+    const bodySchema = z
+      .object({
+        weekday: z.number().int().min(1).max(7),
+        startTime: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/),
+        endTime: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/),
+        active: z.boolean().optional(),
+      })
+      .refine(
+        (data) => data.endTime > data.startTime,
+        "O horário final deve ser depois do inicial",
+      )
     const { routeId } = paramsSchema.parse(request.params)
-    const route = await prisma.collectionRoute.findUnique({ where: { id: routeId } })
+    const route = await prisma.collectionRoute.findUnique({
+      where: { id: routeId },
+    })
     if (!route) throw new AppError("Rota não encontrada", 404)
-    const { weekday, startTime, endTime, active } = bodySchema.parse(request.body)
+    const { weekday, startTime, endTime, active } = bodySchema.parse(
+      request.body,
+    )
     const schedule = await prisma.collectionSchedule.create({
       data: {
         routeId,
@@ -168,19 +197,33 @@ class RoutesController {
 
   async updateSchedule(request: Request, response: Response) {
     const paramsSchema = z.object({ routeId: z.uuid(), scheduleId: z.uuid() })
-    const bodySchema = z.object({
-      weekday: z.number().int().min(1).max(7).optional(),
-      startTime: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/).optional(),
-      endTime: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/).optional(),
-      active: z.boolean().optional(),
-    }).refine((data) => Object.keys(data).length > 0, "Informe ao menos um campo")
+    const bodySchema = z
+      .object({
+        weekday: z.number().int().min(1).max(7).optional(),
+        startTime: z
+          .string()
+          .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/)
+          .optional(),
+        endTime: z
+          .string()
+          .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/)
+          .optional(),
+        active: z.boolean().optional(),
+      })
+      .refine(
+        (data) => Object.keys(data).length > 0,
+        "Informe ao menos um campo",
+      )
     const { routeId, scheduleId } = paramsSchema.parse(request.params)
     const data = bodySchema.parse(request.body)
-    const schedule = await prisma.collectionSchedule.findFirst({ where: { id: scheduleId, routeId } })
+    const schedule = await prisma.collectionSchedule.findFirst({
+      where: { id: scheduleId, routeId },
+    })
     if (!schedule) throw new AppError("Agenda não encontrada nesta rota", 404)
     const startTime = data.startTime ?? schedule.startTime
     const endTime = data.endTime ?? schedule.endTime
-    if (endTime <= startTime) throw new AppError("O horário final deve ser depois do inicial")
+    if (endTime <= startTime)
+      throw new AppError("O horário final deve ser depois do inicial")
     const updatedSchedule = await prisma.collectionSchedule.update({
       where: { id: scheduleId },
       data: {
@@ -196,7 +239,9 @@ class RoutesController {
   async removeSchedule(request: Request, response: Response) {
     const paramsSchema = z.object({ routeId: z.uuid(), scheduleId: z.uuid() })
     const { routeId, scheduleId } = paramsSchema.parse(request.params)
-    const schedule = await prisma.collectionSchedule.findFirst({ where: { id: scheduleId, routeId } })
+    const schedule = await prisma.collectionSchedule.findFirst({
+      where: { id: scheduleId, routeId },
+    })
     if (!schedule) throw new AppError("Agenda não encontrada nesta rota", 404)
     await prisma.collectionSchedule.delete({ where: { id: scheduleId } })
     return response.status(204).send()

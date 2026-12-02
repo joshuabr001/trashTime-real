@@ -1,13 +1,18 @@
 import { type Request, type Response } from "express"
 import { z } from "zod"
 import { prisma } from "../database/prisma.ts"
-import { AppError } from "../utils/AppError.ts"
+import { AppError } from "../configs_and_utils/AppError.ts"
 
 class ReportsController {
   async create(request: Request, response: Response) {
     const bodySchema = z.object({
       requestId: z.uuid(),
-      type: z.enum(["missed_collection", "overflowing_bin", "illegal_dumping", "other"]),
+      type: z.enum([
+        "missed_collection",
+        "overflowing_bin",
+        "illegal_dumping",
+        "other",
+      ]),
       region: z.string().trim().min(2).max(100),
       location: z.string().trim().min(3).max(250),
       description: z.string().trim().min(10).max(2000),
@@ -55,7 +60,9 @@ class ReportsController {
 
   async updateStatus(request: Request, response: Response) {
     const paramsSchema = z.object({ reportId: z.uuid() })
-    const bodySchema = z.object({ status: z.enum(["open", "in_progress", "resolved"]) })
+    const bodySchema = z.object({
+      status: z.enum(["open", "in_progress", "resolved"]),
+    })
     const { reportId } = paramsSchema.parse(request.params)
     const { status } = bodySchema.parse(request.body)
     const report = await prisma.report.update({
